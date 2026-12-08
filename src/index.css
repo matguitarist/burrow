@@ -1333,6 +1333,7 @@ html, body {
   color: var(--teal); font-size: 12px; font-weight: 500;
   cursor: pointer; transition: all 0.2s;
 }
+.agenda-import-note { cursor: pointer; padding: 6px 2px 0; font-size: 11px; line-height: 1.4; }
 .add-event-btn:hover { background: rgba(45,212,191,0.15); border-style: solid; }
 
 /* ─── Day popup ──────────────────────────────────────────────────────────── */

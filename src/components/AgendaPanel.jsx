@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { CalendarDays, Plus, X, RotateCcw, Clock, AlignLeft, RefreshCw, Pencil, Check, Palette } from 'lucide-react'
+import { CalendarDays, Plus, X, RotateCcw, Clock, AlignLeft, RefreshCw, Pencil, Check, Palette, Upload } from 'lucide-react'
 import { loc, monthName, weekdayInitials } from '../locale.js'
 import { t, tn } from '../i18n.js'
 
@@ -409,7 +409,26 @@ function UpcomingList({ events, onDelete, onEdit }) {
 }
 
 // ── Main panel ────────────────────────────────────────────────────────────────
-export default function AgendaPanel({ events, onAdd, onDelete, onEdit, onEditOccurrence, externalNewTitle, onExternalNewConsumed, onExternalNewSaved }) {
+// What an import did, in a line under the list.
+function importSummary(r) {
+  if (!r) return t('No events found in this file.')
+  const parts = []
+  if (r.added) parts.push(tn(r.added, '{n} event added', '{n} events added'))
+  if (r.updated) parts.push(tn(r.updated, '{n} already here, updated', '{n} already here, updated'))
+  if (r.past) parts.push(tn(r.past, '{n} past event left out', '{n} past events left out'))
+  if (r.simplified) parts.push(tn(r.simplified, "{n} repeat Burrow can't follow, kept as its first day", "{n} repeats Burrow can't follow, kept as their first day"))
+  return parts.length ? parts.join(' · ') : t('Nothing new in this file.')
+}
+
+export default function AgendaPanel({ events, onAdd, onDelete, onEdit, onEditOccurrence, onImport, externalNewTitle, onExternalNewConsumed, onExternalNewSaved }) {
+  const fileRef = useRef(null)
+  const [importNote, setImportNote] = useState(null)
+  const importFile = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || !onImport) return
+    setImportNote(importSummary(await onImport(await file.text())))
+  }
   const now = new Date()
   const [year,            setYear]            = useState(now.getFullYear())
   const [month,           setMonth]           = useState(now.getMonth())
@@ -489,6 +508,12 @@ export default function AgendaPanel({ events, onAdd, onDelete, onEdit, onEditOcc
         >
           {t('Today')}
         </button>
+        {onImport && (
+          <button className="icon-btn" onClick={() => fileRef.current?.click()} title={t('Import a calendar (.ics)')} aria-label={t('Import a calendar (.ics)')}>
+            <Upload size={13} />
+          </button>
+        )}
+        <input ref={fileRef} type="file" accept=".ics,text/calendar" hidden onChange={importFile} />
       </div>
 
       <div className="agenda-body">
@@ -503,6 +528,9 @@ export default function AgendaPanel({ events, onAdd, onDelete, onEdit, onEditOcc
           <button className="add-event-btn" onClick={() => openNew()}>
             <Plus size={12} /> {t('Add reminder')}
           </button>
+          {importNote && (
+            <p className="panel-empty agenda-import-note" onClick={() => setImportNote(null)} title={t('Dismiss')}>{importNote}</p>
+          )}
         </div>
       </div>
 

@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { readJSON, writeJSON, writeAtomic, uid, expandRecurring, ymd, DATA, reloadSettings } from './lib.js'
 import { holidays as holidaysFor } from './holidays.js'
 import { upcomingReleases } from './releases.js'
+import { parseICS, mergeImported } from './ics.js'
 import { getDrawThingsStatus } from './drawthings.js'
 import { reloadServices } from './services.js'
 import { reloadAutomations } from './automations.js'
@@ -144,6 +145,16 @@ router.post('/events', (req, res) => {
   events.push(event)
   writeJSON('events.json', events)
   res.json(event)
+})
+
+// An .ics file from another calendar, sent as its text. Imported again, it updates what it added.
+router.post('/events/import', express.text({ type: () => true, limit: '10mb' }), (req, res) => {
+  const imported = parseICS(typeof req.body === 'string' ? req.body : '')
+  if (!imported.length) return res.status(400).json({ error: 'no events in this file' })
+  const events = readJSON('events.json', [])
+  const result = mergeImported(events, imported, { today: ymd(new Date()), color: req.query.color || null, newId: uid })
+  writeJSON('events.json', events)
+  res.json(result)
 })
 
 router.put('/events/:id', (req, res) => {

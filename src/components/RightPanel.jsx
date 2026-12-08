@@ -4,7 +4,7 @@ import TodoPanel from './TodoPanel.jsx'
 import AgendaPanel from './AgendaPanel.jsx'
 import { t } from '../i18n.js'
 
-export default function RightPanel({ open, onClose, todos, events, onAddTodo, onToggleTodo, onDeleteTodo, onAddEvent, onDeleteEvent, onEditEvent, onEditEventOccurrence }) {
+export default function RightPanel({ open, onClose, todos, events, onAddTodo, onToggleTodo, onDeleteTodo, onAddEvent, onDeleteEvent, onEditEvent, onEditEventOccurrence, onImportEvents }) {
   const [pendingTodo, setPendingTodo] = useState(null)
   const pendingTodoRef = useRef(null)
 
@@ -46,6 +46,7 @@ export default function RightPanel({ open, onClose, todos, events, onAddTodo, on
             onDelete={onDeleteEvent}
             onEdit={onEditEvent}
             onEditOccurrence={onEditEventOccurrence}
+            onImport={onImportEvents}
             externalNewTitle={pendingTodo?.text}
             onExternalNewConsumed={() => setPendingTodo(null)}
             onExternalNewSaved={() => { onDeleteTodo(pendingTodoRef.current?.id); pendingTodoRef.current = null }}

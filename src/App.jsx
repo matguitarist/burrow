@@ -127,6 +127,7 @@ export default function App() {
   const addEvent             = async (ev) => { await fetch('/api/events', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(ev) }); fetchEvents() }
   const deleteEvent          = async (id) => { await fetch(`/api/events/${id}`, { method:'DELETE' }); fetchEvents() }
   const editEvent            = async (id, data) => { await fetch(`/api/events/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) }); fetchEvents() }
+  const importEvents         = async (text) => { const r = await fetch('/api/events/import', { method:'POST', headers:{'Content-Type':'text/calendar'}, body:text }); fetchEvents(); return r.ok ? r.json() : null }
   const editEventOccurrence  = async (templateId, instanceDate, data) => { await fetch(`/api/events/${templateId}/except`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ instanceDate, ...data }) }); fetchEvents() }
 
   // Request notification permission once on load
@@ -722,6 +723,7 @@ export default function App() {
         onDeleteEvent={deleteEvent}
         onEditEvent={editEvent}
         onEditEventOccurrence={editEventOccurrence}
+        onImportEvents={importEvents}
       />
       </Suspense>}
     </div>
